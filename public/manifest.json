@@ -1,0 +1,26 @@
+{
+  "name": "Ancient Life: Aethoria",
+  "short_name": "Ancient Life",
+  "description": "An original ancient civilization life simulation set in the realm of Aethoria.",
+  "id": "/AncientLife/",
+  "start_url": "/AncientLife/index.html",
+  "scope": "/AncientLife/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#7A2026",
+  "background_color": "#F4EAD5",
+  "icons": [
+    {
+      "src": "/AncientLife/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/AncientLife/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

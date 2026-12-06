@@ -1,6 +1,6 @@
 import * as SQLite from 'expo-sqlite';
-import { Character, SavedLifeSummary } from '@/types/game';
 import { getKingdomById } from '@/data/world';
+import { Character, SavedLifeSummary } from '@/types/game';
 
 const DB_NAME = 'ancientlife_aethoria.db';
 
