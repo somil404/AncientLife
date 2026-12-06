@@ -1,0 +1,71 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    name: Build Standalone Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Typecheck & Lint
+        run: |
+          npx tsc --noEmit
+          npx expo lint
+
+      - name: Generate native Android project (CNG)
+        run: npx expo prebuild --platform android --non-interactive
+
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Prepare APK artifact
+        run: cp android/app/build/outputs/apk/release/app-release.apk AncientLife-Aethoria.apk
+
+      - name: Upload APK build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AncientLife-Aethoria-APK
+          path: AncientLife-Aethoria.apk
+
+      - name: Publish APK to GitHub Release (latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest AncientLife-Aethoria.apk --clobber
+          else
+            gh release create latest AncientLife-Aethoria.apk \
+              --title "Ancient Life: Aethoria (Android APK)" \
+              --notes "Standalone Android APK built automatically via GitHub Actions."
+          fi
