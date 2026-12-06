@@ -145,6 +145,21 @@ export interface SavedLifeSummary {
   updatedAt: number;
 }
 
+export interface EventChoice {
+  id: string;
+  label: string;
+  outcomeText: string;
+  effects?: Partial<Record<AttributeKey | 'wealth', number>>;
+}
+
+export interface PendingEvent {
+  id: string;
+  title: string;
+  description: string;
+  category: ChronicleCategory;
+  choices: EventChoice[];
+}
+
 export interface GameSettings {
   hapticsEnabled: boolean;
   autoSaveEnabled: boolean;

@@ -12,10 +12,14 @@ import {
   GenerateCharacterOptions,
   generateNewCharacter,
 } from '@/game/character/generator';
+import { getYearlyFlavorLine, rollYearlyEvent } from '@/game/events/eventEngine';
 import {
+  AttributeKey,
   Character,
   ChronicleEntry,
+  EventChoice,
   GameSettings,
+  PendingEvent,
   SavedLifeSummary,
 } from '@/types/game';
 
@@ -35,6 +39,7 @@ interface GameStoreState {
   initialized: boolean;
   character: Character | null;
   pendingDraft: Character | null;
+  pendingEvent: PendingEvent | null;
   savedLives: SavedLifeSummary[];
   settings: GameSettings;
   lastFeedback: string | null;
@@ -48,8 +53,9 @@ interface GameStoreState {
   resetAllData: () => Promise<void>;
   updateSettings: (partial: Partial<GameSettings>) => Promise<void>;
 
-  // Core playable Phase 1 actions (expanded in Phase 2+)
+  // Core playable actions
   advanceYear: () => Promise<void>;
+  resolveEventChoice: (choice: EventChoice) => Promise<void>;
   performBasicActivity: (activityId: 'rest' | 'study' | 'exercise' | 'chores') => Promise<void>;
   interactWithRelation: (relationId: string, action: 'talk' | 'gift') => Promise<void>;
   travelToSettlement: (
@@ -66,6 +72,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   initialized: false,
   character: null,
   pendingDraft: null,
+  pendingEvent: null,
   savedLives: [],
   settings: DEFAULT_SETTINGS,
   lastFeedback: null,
@@ -198,8 +205,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         id: `evt_year_${nextYear}_${nextAge}`,
         year: nextYear,
         age: nextAge,
-        title: `Age ${nextAge} in ${char.settlementName}`,
-        description: `Another year passed calmly in ${char.settlementName} during Year ${nextYear} of the ${'Fourth Sun Dynasty'}.`,
+        title: `Year ${nextYear}`,
+        description: getYearlyFlavorLine(nextAge),
         category: 'world',
       });
     }
@@ -224,12 +231,64 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       energy: maxEnergy,
       attributes: nextAttrs,
       relationships: updatedRelations,
-      chronicle: [...newEntries, ...char.chronicle].slice(0, 60),
+      chronicle: [...newEntries, ...char.chronicle].slice(0, 80),
+    };
+
+    const nextEvent = rollYearlyEvent(updated);
+
+    set({
+      character: updated,
+      pendingEvent: nextEvent,
+      lastFeedback: `Turned ${nextAge} (${nextStage.label}).`,
+    });
+
+    if (get().settings.autoSaveEnabled) {
+      await saveCharacterToDb(updated);
+      const savedLives = await listSavedLives();
+      set({ savedLives });
+    }
+  },
+
+  resolveEventChoice: async (choice) => {
+    const char = get().character;
+    const evt = get().pendingEvent;
+    if (!char || !evt) {
+      set({ pendingEvent: null });
+      return;
+    }
+
+    const nextAttrs = { ...char.attributes };
+    if (choice.effects) {
+      for (const [key, delta] of Object.entries(choice.effects)) {
+        if (typeof delta !== 'number') continue;
+        if (key === 'wealth') {
+          nextAttrs.wealth = Math.max(0, nextAttrs.wealth + delta);
+        } else {
+          const attrKey = key as AttributeKey;
+          nextAttrs[attrKey] = clamp(nextAttrs[attrKey] + delta);
+        }
+      }
+    }
+
+    const entry: ChronicleEntry = {
+      id: `evt_choice_${Date.now()}`,
+      year: char.currentYear,
+      age: char.age,
+      title: evt.title,
+      description: choice.outcomeText,
+      category: evt.category,
+    };
+
+    const updated: Character = {
+      ...char,
+      attributes: nextAttrs,
+      chronicle: [entry, ...char.chronicle].slice(0, 80),
     };
 
     set({
       character: updated,
-      lastFeedback: `You turned ${nextAge} (${nextStage.label}).`,
+      pendingEvent: null,
+      lastFeedback: choice.outcomeText,
     });
 
     if (get().settings.autoSaveEnabled) {

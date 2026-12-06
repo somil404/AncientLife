@@ -12,9 +12,7 @@ import { ArrowLeft, Dices, Sparkles } from 'lucide-react-native';
 import { AncientButton } from '@/components/ui/AncientButton';
 import { AncientCard } from '@/components/ui/AncientCard';
 import { ParchmentBackground } from '@/components/ui/ParchmentBackground';
-import { SectionHeader } from '@/components/ui/SectionHeader';
-import { COLORS, FONTS, RADII, SPACING } from '@/constants/theme';
-import { BACKGROUND_LIST } from '@/data/backgrounds';
+import { COLORS, RADII, SPACING } from '@/constants/theme';
 import { randomGivenName } from '@/game/character/generator';
 import { useGameStore } from '@/store/useGameStore';
 import { Gender } from '@/types/game';
@@ -22,15 +20,13 @@ import { Gender } from '@/types/game';
 export default function NewLifeScreen() {
   const createDraftLife = useGameStore((s) => s.createDraftLife);
   const [gender, setGender] = useState<Gender>('male');
-  const [givenName, setGivenName] = useState<string>(() => randomGivenName('male'));
+  const [givenName, setGivenName] = useState<string>(() =>
+    randomGivenName('male')
+  );
 
   const handleGenderChange = (nextGender: Gender) => {
     setGender(nextGender);
     setGivenName(randomGivenName(nextGender));
-  };
-
-  const handleRandomizeName = () => {
-    setGivenName(randomGivenName(gender));
   };
 
   const handleCastFate = () => {
@@ -49,23 +45,18 @@ export default function NewLifeScreen() {
           style={styles.backBtn}
           hitSlop={10}
         >
-          <ArrowLeft size={20} color={COLORS.ink} />
-          <Text style={styles.backText}>Menu</Text>
+          <ArrowLeft size={20} color="#FFFFFF" />
         </Pressable>
         <Text style={styles.headerTitle}>New Life</Text>
-        <View style={styles.headerSpacer} />
+        <View style={styles.spacer} />
       </View>
 
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <AncientCard
-          title="Soul & Name"
-          subtitle="Choose your given name and gender; fate assigns your family & homeland."
-        >
-          <Text style={styles.fieldLabel}>Gender</Text>
+        <AncientCard title="Create Your Character">
+          <Text style={styles.label}>Gender</Text>
           <View style={styles.genderRow}>
             {(['male', 'female'] as const).map((option) => {
               const selected = gender === option;
@@ -73,22 +64,19 @@ export default function NewLifeScreen() {
                 <Pressable
                   key={option}
                   onPress={() => handleGenderChange(option)}
-                  style={[styles.genderChip, selected && styles.genderChipActive]}
+                  style={[styles.chip, selected && styles.chipActive]}
                 >
                   <Text
-                    style={[
-                      styles.genderText,
-                      selected && styles.genderTextActive,
-                    ]}
+                    style={[styles.chipText, selected && styles.chipTextActive]}
                   >
-                    {option === 'male' ? 'Son of Aethoria' : 'Daughter of Aethoria'}
+                    {option === 'male' ? 'Male' : 'Female'}
                   </Text>
                 </Pressable>
               );
             })}
           </View>
 
-          <Text style={styles.fieldLabel}>Given Name</Text>
+          <Text style={styles.label}>Given Name</Text>
           <View style={styles.nameRow}>
             <TextInput
               value={givenName}
@@ -99,42 +87,25 @@ export default function NewLifeScreen() {
               style={styles.input}
             />
             <Pressable
-              onPress={handleRandomizeName}
+              onPress={() => setGivenName(randomGivenName(gender))}
               style={styles.diceBtn}
               accessibilityLabel="Randomize name"
             >
               <Dices size={20} color={COLORS.ink} />
             </Pressable>
           </View>
-        </AncientCard>
 
-        <SectionHeader
-          title="The Wheel of Birth"
-          subtitle="Backgrounds are weighted by Aethorian society—not every life starts equal"
-        />
-
-        <AncientCard variant="inset">
-          <View style={styles.oddsGrid}>
-            {BACKGROUND_LIST.map((bg) => (
-              <View key={bg.id} style={styles.oddsItem}>
-                <Text style={styles.oddsTitle}>{bg.title}</Text>
-                <Text style={styles.oddsChance}>{bg.weight}% chance</Text>
-              </View>
-            ))}
-          </View>
-          <Text style={styles.oddsNote}>
-            Your family surname, parents, birthplace, starting wealth, and natal traits will be woven by chance upon birth.
+          <Text style={styles.note}>
+            Your family background, kingdom, parents, and initial stats are randomly rolled at birth.
           </Text>
         </AncientCard>
 
         <AncientButton
-          label="Cast the Lots of Birth"
-          subtitle="Enter the mortal realm of Aethoria"
-          variant="primary"
+          label="Roll Birth & Begin"
+          variant="secondary"
           size="lg"
-          icon={<Sparkles size={19} color={COLORS.goldSoft} />}
+          icon={<Sparkles size={18} color="#FFFFFF" />}
           onPress={handleCastFate}
-          style={styles.cta}
         />
       </ScrollView>
     </ParchmentBackground>
@@ -146,42 +117,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SPACING.lg,
+    backgroundColor: COLORS.headerBg,
+    paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.md,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.bronzeLight,
   },
   backBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    width: 72,
-  },
-  backText: {
-    fontSize: 14,
-    color: COLORS.ink,
-    fontWeight: '600',
+    width: 36,
   },
   headerTitle: {
-    fontFamily: FONTS.serif,
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: '700',
-    color: COLORS.ink,
+    color: '#FFFFFF',
   },
-  headerSpacer: {
-    width: 72,
+  spacer: {
+    width: 36,
   },
-  scrollContent: {
+  content: {
     padding: SPACING.lg,
-    paddingBottom: SPACING.xxl,
-    gap: SPACING.md,
+    gap: SPACING.lg,
   },
-  fieldLabel: {
+  label: {
     fontSize: 12,
     fontWeight: '700',
     color: COLORS.inkSecondary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
     marginBottom: 6,
     marginTop: SPACING.xs,
   },
@@ -190,27 +148,26 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
     marginBottom: SPACING.md,
   },
-  genderChip: {
+  chip: {
     flex: 1,
     paddingVertical: SPACING.sm + 2,
     borderRadius: RADII.sm,
-    borderWidth: 1.5,
-    borderColor: COLORS.bronze,
-    backgroundColor: COLORS.parchment,
+    borderWidth: 1,
+    borderColor: COLORS.divider,
+    backgroundColor: COLORS.bg,
     alignItems: 'center',
   },
-  genderChipActive: {
+  chipActive: {
     backgroundColor: COLORS.burgundy,
-    borderColor: COLORS.gold,
+    borderColor: COLORS.burgundy,
   },
-  genderText: {
-    fontFamily: FONTS.serif,
-    fontSize: 13,
+  chipText: {
+    fontSize: 14,
     fontWeight: '600',
     color: COLORS.ink,
   },
-  genderTextActive: {
-    color: COLORS.inkLight,
+  chipTextActive: {
+    color: '#FFFFFF',
   },
   nameRow: {
     flexDirection: 'row',
@@ -219,58 +176,29 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    backgroundColor: COLORS.parchment,
-    borderWidth: 1.5,
-    borderColor: COLORS.bronze,
+    backgroundColor: COLORS.bg,
+    borderWidth: 1,
+    borderColor: COLORS.divider,
     borderRadius: RADII.sm,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm + 2,
-    fontFamily: FONTS.serif,
-    fontSize: 16,
+    fontSize: 15,
     color: COLORS.ink,
   },
   diceBtn: {
-    width: 44,
-    height: 44,
+    width: 42,
+    height: 42,
     borderRadius: RADII.sm,
-    backgroundColor: COLORS.goldSoft,
-    borderWidth: 1.5,
-    borderColor: COLORS.gold,
+    backgroundColor: COLORS.surfaceMuted,
+    borderWidth: 1,
+    borderColor: COLORS.divider,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  oddsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: SPACING.sm,
-  },
-  oddsItem: {
-    width: '48%',
-    backgroundColor: COLORS.parchmentLight,
-    borderWidth: 1,
-    borderColor: COLORS.bronzeLight,
-    borderRadius: RADII.sm,
-    padding: SPACING.sm,
-  },
-  oddsTitle: {
-    fontFamily: FONTS.serif,
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.ink,
-  },
-  oddsChance: {
-    fontSize: 11,
-    color: COLORS.burgundy,
-    fontWeight: '600',
-    marginTop: 2,
-  },
-  oddsNote: {
+  note: {
     fontSize: 12,
-    lineHeight: 17,
-    color: COLORS.inkSecondary,
+    lineHeight: 18,
+    color: COLORS.inkMuted,
     marginTop: SPACING.md,
-  },
-  cta: {
-    marginTop: SPACING.sm,
   },
 });

@@ -1,17 +1,14 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { BookOpen, Coins, Dumbbell, Moon, Zap } from 'lucide-react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { ArrowLeft, BookOpen, Coins, Dumbbell, Moon } from 'lucide-react-native';
 import { AncientButton } from '@/components/ui/AncientButton';
-import { AncientCard } from '@/components/ui/AncientCard';
-import { ParchmentBackground } from '@/components/ui/ParchmentBackground';
-import { SectionHeader } from '@/components/ui/SectionHeader';
-import { COLORS, FONTS, RADII, SPACING } from '@/constants/theme';
+import { COLORS, RADII, SPACING } from '@/constants/theme';
 import { useGameStore } from '@/store/useGameStore';
 
 interface ActivityOption {
   id: 'rest' | 'study' | 'exercise' | 'chores';
   title: string;
-  category: string;
   minAge: number;
   effectText: string;
   description: string;
@@ -20,166 +17,180 @@ interface ActivityOption {
 const ACTIVITIES: ActivityOption[] = [
   {
     id: 'rest',
-    title: 'Rest & Recover',
-    category: 'Daily Life',
+    title: 'Rest & Meditate',
     minAge: 0,
     effectText: '+4 Health · +5 Happiness',
-    description: 'Take quiet refuge from toil and restore body and spirit.',
+    description: 'Take quiet refuge to restore body and peace of mind.',
   },
   {
     id: 'exercise',
     title: 'Physical Conditioning',
-    category: 'Training',
     minAge: 4,
     effectText: '+3 Strength · +2 Health',
-    description: 'Run the village paths, lift timber, and build endurance.',
+    description: 'Run paths, spar, and build physical endurance.',
   },
   {
     id: 'study',
-    title: 'Study Classical Scrolls',
-    category: 'Education',
+    title: 'Study at the Library',
     minAge: 5,
-    effectText: '+3 Intelligence · +2 Discipline',
-    description: 'Read histories, practice calligraphy, and master sums.',
+    effectText: '+3 Intellect · +2 Discipline',
+    description: 'Read classical scrolls, histories, and sums.',
   },
   {
     id: 'chores',
-    title: 'Labor & Odd Jobs',
-    category: 'Work & Trade',
+    title: 'Labor & Errands',
     minAge: 6,
     effectText: '+12 to 22c · +2 Discipline',
-    description: 'Haul water, mend fences, or assist local stalls for copper.',
+    description: 'Assist local artisans and stalls for copper.',
   },
 ];
 
 export default function ActivitiesScreen() {
   const character = useGameStore((s) => s.character);
-  const lastFeedback = useGameStore((s) => s.lastFeedback);
   const performBasicActivity = useGameStore((s) => s.performBasicActivity);
 
   if (!character) return null;
 
   const renderIcon = (id: ActivityOption['id']) => {
-    if (id === 'rest') return <Moon size={18} color={COLORS.info} />;
+    if (id === 'rest') return <Moon size={18} color={COLORS.blue} />;
     if (id === 'study') return <BookOpen size={18} color={COLORS.jade} />;
     if (id === 'exercise') return <Dumbbell size={18} color={COLORS.burgundy} />;
     return <Coins size={18} color={COLORS.gold} />;
   };
 
   return (
-    <ParchmentBackground>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.headerRow}>
-          <View>
-            <Text style={styles.screenTitle}>Activities</Text>
-            <Text style={styles.screenSubtitle}>
-              Age-appropriate pursuits in {character.settlementName}
-            </Text>
-          </View>
-          <View style={styles.energyBadge}>
-            <Zap size={14} color={COLORS.gold} />
-            <Text style={styles.energyText}>
-              {character.energy}/{character.maxEnergy}
-            </Text>
-          </View>
-        </View>
+    <ScrollView
+      style={styles.page}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.topRow}>
+        <Pressable
+          onPress={() => router.navigate('/(tabs)')}
+          style={styles.backRow}
+        >
+          <ArrowLeft size={16} color={COLORS.blue} />
+          <Text style={styles.backText}>Journal</Text>
+        </Pressable>
+        <Text style={styles.energyText}>
+          Energy: {character.energy}/{character.maxEnergy}
+        </Text>
+      </View>
 
-        {lastFeedback ? (
-          <View style={styles.feedbackBox}>
-            <Text style={styles.feedbackText}>{lastFeedback}</Text>
-          </View>
-        ) : null}
+      <Text style={styles.heading}>Activities</Text>
 
-        <SectionHeader title="Available Pursuits" />
-
-        {ACTIVITIES.map((act) => {
+      <View style={styles.listCard}>
+        {ACTIVITIES.map((act, index) => {
           const unlocked = character.age >= act.minAge;
           const canDo = unlocked && character.energy > 0;
           return (
-            <AncientCard
+            <View
               key={act.id}
-              title={act.title}
-              subtitle={`${act.category} · ${unlocked ? act.effectText : `Unlocks at Age ${act.minAge}`}`}
-              rightSlot={renderIcon(act.id)}
+              style={[styles.row, index === ACTIVITIES.length - 1 && styles.lastRow]}
             >
-              <Text style={styles.desc}>{act.description}</Text>
+              <View style={styles.iconCircle}>{renderIcon(act.id)}</View>
+              <View style={styles.rowInfo}>
+                <Text style={styles.rowTitle}>{act.title}</Text>
+                <Text style={styles.rowMeta}>
+                  {unlocked ? act.effectText : `Unlocks at Age ${act.minAge}`}
+                </Text>
+                <Text style={styles.rowDesc}>{act.description}</Text>
+              </View>
               <AncientButton
-                label={
-                  !unlocked
-                    ? `Requires Age ${act.minAge}`
-                    : character.energy <= 0
-                      ? 'Out of Energy'
-                      : 'Perform (-1 Energy)'
-                }
+                label={!unlocked ? `Age ${act.minAge}` : 'Do'}
                 variant={canDo ? 'secondary' : 'outline'}
                 size="sm"
                 disabled={!canDo}
-                onPress={() => void performBasicActivity(act.id)}
+                onPress={() => {
+                  void performBasicActivity(act.id);
+                  router.navigate('/(tabs)');
+                }}
               />
-            </AncientCard>
+            </View>
           );
         })}
-      </ScrollView>
-    </ParchmentBackground>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollContent: {
+  page: {
+    flex: 1,
+    backgroundColor: COLORS.bg,
+  },
+  content: {
     padding: SPACING.lg,
-    paddingBottom: SPACING.xxl,
     gap: SPACING.md,
   },
-  headerRow: {
+  topRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  screenTitle: {
-    fontFamily: FONTS.serif,
-    fontSize: 24,
-    fontWeight: '700',
-    color: COLORS.ink,
-  },
-  screenSubtitle: {
-    fontSize: 12,
-    color: COLORS.inkMuted,
-  },
-  energyBadge: {
+  backRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: COLORS.parchmentLight,
-    borderWidth: 1.5,
-    borderColor: COLORS.gold,
-    borderRadius: RADII.pill,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: 6,
+  },
+  backText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: COLORS.blue,
   },
   energyText: {
-    fontSize: 13,
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.inkSecondary,
+  },
+  heading: {
+    fontSize: 20,
     fontWeight: '700',
     color: COLORS.ink,
   },
-  feedbackBox: {
-    backgroundColor: COLORS.goldSoft,
-    borderWidth: 1,
-    borderColor: COLORS.gold,
+  listCard: {
+    backgroundColor: COLORS.surface,
     borderRadius: RADII.md,
+    borderWidth: 1,
+    borderColor: COLORS.divider,
+    overflow: 'hidden',
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
     padding: SPACING.md,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.divider,
+    gap: SPACING.md,
   },
-  feedbackText: {
-    fontSize: 13,
+  lastRow: {
+    borderBottomWidth: 0,
+  },
+  iconCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: COLORS.surfaceMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rowInfo: {
+    flex: 1,
+  },
+  rowTitle: {
+    fontSize: 14,
+    fontWeight: '700',
     color: COLORS.ink,
-    fontWeight: '600',
   },
-  desc: {
-    fontSize: 13,
-    lineHeight: 18,
-    color: COLORS.inkSecondary,
-    marginBottom: SPACING.sm,
+  rowMeta: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: COLORS.jade,
+    marginTop: 1,
+  },
+  rowDesc: {
+    fontSize: 12,
+    color: COLORS.inkMuted,
+    marginTop: 2,
   },
 });

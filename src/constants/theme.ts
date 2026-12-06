@@ -1,39 +1,51 @@
 import { Platform } from 'react-native';
 
 export const COLORS = {
-  // Parchment Surfaces
-  parchment: '#F4EAD5',
-  parchmentLight: '#FAF3E3',
-  parchmentDark: '#E6D6B5',
-  parchmentDeep: '#D9C49B',
+  // Clean Light Warm Surfaces (simple & readable)
+  bg: '#FAF7F0',
+  surface: '#FFFFFF',
+  surfaceMuted: '#F1EBDD',
+  divider: '#E5DCC9',
 
-  // Ink & Text
-  ink: '#2A1D13',
-  inkSecondary: '#5A412D',
-  inkMuted: '#866A52',
-  inkLight: '#FBF6EB',
+  // Header & Dock
+  headerBg: '#8B2327',
+  headerText: '#FFFFFF',
+  headerGold: '#F3D27A',
+  dockBg: '#1F3A52',
+  dockText: '#E9EEF2',
+  dockActive: '#F3D27A',
 
-  // Accents (Gold, Burgundy, Jade, Bronze)
-  gold: '#C19234',
-  goldBright: '#DBA842',
-  goldSoft: '#EFE0B8',
-  burgundy: '#7A2026',
-  burgundyDark: '#591419',
-  burgundySoft: '#F2DCDE',
-  jade: '#2C5438',
-  jadeDark: '#1E3C27',
-  jadeSoft: '#DCE9DF',
+  // Text
+  ink: '#1E1A16',
+  inkSecondary: '#574E45',
+  inkMuted: '#8B8177',
+  inkLight: '#FFFFFF',
 
-  // Borders & Dividers
-  bronze: '#B0905A',
-  bronzeLight: '#D3BD92',
+  // Primary Action & Stat Colors
+  jade: '#2E8B47',
+  jadeDark: '#206834',
+  jadeSoft: '#E4F3E8',
+  burgundy: '#8B2327',
+  burgundySoft: '#F9E6E7',
+  gold: '#C48F28',
+  goldSoft: '#FCF4DF',
+  blue: '#2B6CB0',
+  amber: '#D9822B',
+  danger: '#C53030',
+
+  // Compatibility aliases
+  parchment: '#FAF7F0',
+  parchmentLight: '#FFFFFF',
+  parchmentDark: '#F1EBDD',
+  parchmentDeep: '#E5DCC9',
+  bronze: '#D6C7AA',
+  bronzeLight: '#E5DCC9',
   borderDark: '#473222',
-
-  // Semantic Status
-  success: '#2E6B40',
-  warning: '#B8741E',
-  danger: '#9E2A2B',
-  info: '#365B73',
+  goldBright: '#E5B44B',
+  jadeDarkCompat: '#206834',
+  success: '#2E8B47',
+  warning: '#D9822B',
+  info: '#2B6CB0',
 } as const;
 
 export const FONTS = {
@@ -60,25 +72,25 @@ export const SPACING = {
 
 export const RADII = {
   xs: 4,
-  sm: 6,
-  md: 10,
-  lg: 14,
+  sm: 8,
+  md: 12,
+  lg: 16,
   pill: 999,
 } as const;
 
 export const SHADOWS = {
   card: {
-    shadowColor: '#2A1D13',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 3,
+    elevation: 1,
   },
   elevated: {
-    shadowColor: '#2A1D13',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.16,
-    shadowRadius: 8,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.14,
+    shadowRadius: 6,
     elevation: 4,
   },
 } as const;

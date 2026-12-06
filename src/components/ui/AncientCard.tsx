@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { COLORS, FONTS, RADII, SHADOWS, SPACING } from '@/constants/theme';
+import { COLORS, RADII, SHADOWS, SPACING } from '@/constants/theme';
 
 interface AncientCardProps {
   children: React.ReactNode;
@@ -19,83 +19,68 @@ export function AncientCard({
   variant = 'default',
   style,
 }: AncientCardProps) {
-  const containerStyle = [
-    styles.card,
-    variant === 'elevated' && styles.elevated,
-    variant === 'inset' && styles.inset,
-    variant === 'imperial' && styles.imperial,
-    style,
-  ];
-
   return (
-    <View style={containerStyle}>
-      <View style={[styles.innerBorder, variant === 'imperial' && styles.imperialInnerBorder]}>
-        {(title || subtitle || rightSlot) && (
-          <View style={styles.header}>
-            <View style={styles.headerText}>
-              {title ? <Text style={styles.title}>{title}</Text> : null}
-              {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
-            </View>
-            {rightSlot ? <View style={styles.rightSlot}>{rightSlot}</View> : null}
+    <View
+      style={[
+        styles.card,
+        variant === 'elevated' && styles.elevated,
+        variant === 'inset' && styles.inset,
+        variant === 'imperial' && styles.imperial,
+        style,
+      ]}
+    >
+      {(title || subtitle || rightSlot) && (
+        <View style={styles.header}>
+          <View style={styles.headerText}>
+            {title ? <Text style={styles.title}>{title}</Text> : null}
+            {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
           </View>
-        )}
-        {children}
-      </View>
+          {rightSlot ? <View style={styles.rightSlot}>{rightSlot}</View> : null}
+        </View>
+      )}
+      {children}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: COLORS.parchmentLight,
+    backgroundColor: COLORS.surface,
     borderRadius: RADII.md,
-    borderWidth: 1.5,
-    borderColor: COLORS.bronze,
-    padding: 3,
+    borderWidth: 1,
+    borderColor: COLORS.divider,
+    padding: SPACING.md + 2,
     ...SHADOWS.card,
   },
   elevated: {
     ...SHADOWS.elevated,
-    borderColor: COLORS.gold,
   },
   inset: {
-    backgroundColor: COLORS.parchmentDark,
-    borderColor: COLORS.bronzeLight,
+    backgroundColor: COLORS.surfaceMuted,
     shadowOpacity: 0,
     elevation: 0,
   },
   imperial: {
-    backgroundColor: COLORS.parchmentLight,
-    borderColor: COLORS.burgundy,
-    ...SHADOWS.elevated,
-  },
-  innerBorder: {
-    borderWidth: 1,
-    borderColor: COLORS.bronzeLight,
-    borderRadius: RADII.sm,
-    padding: SPACING.md,
-  },
-  imperialInnerBorder: {
+    backgroundColor: COLORS.surface,
     borderColor: COLORS.gold,
+    borderWidth: 1.5,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: SPACING.sm,
-    paddingBottom: SPACING.xs + 2,
+    paddingBottom: SPACING.sm,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.bronzeLight,
+    borderBottomColor: COLORS.divider,
   },
   headerText: {
     flex: 1,
   },
   title: {
-    fontFamily: FONTS.serif,
     fontSize: 16,
     fontWeight: '700',
     color: COLORS.ink,
-    letterSpacing: 0.3,
   },
   subtitle: {
     fontSize: 12,

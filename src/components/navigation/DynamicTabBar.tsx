@@ -6,154 +6,233 @@ import {
   BookOpen,
   Briefcase,
   Compass,
+  Heart,
   Map,
-  User,
-  Users,
+  Plus,
 } from 'lucide-react-native';
-import { COLORS, FONTS, RADII, SPACING } from '@/constants/theme';
+import { AttributeBar } from '@/components/ui/AttributeBar';
+import { COLORS, SPACING } from '@/constants/theme';
 import { getLifeStage } from '@/game/aging/lifeStage';
 import { useGameStore } from '@/store/useGameStore';
 
-type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
+type TabBarProps = Parameters<
+  NonNullable<ComponentProps<typeof Tabs>['tabBar']>
+>[0];
 
 export function DynamicTabBar({
   state,
-  emitter,
   navigateToTab,
   insets,
 }: TabBarProps) {
-  const age = useGameStore((s) => s.character?.age ?? 0);
-  const stage = getLifeStage(age);
+  const character = useGameStore((s) => s.character);
+  const advanceYear = useGameStore((s) => s.advanceYear);
 
-  const renderIcon = (routeName: string, color: string) => {
-    const size = 20;
-    switch (routeName) {
-      case 'index':
-        if (stage.firstTabMode === 'infant') return <Baby size={size} color={color} />;
-        if (stage.firstTabMode === 'school') return <BookOpen size={size} color={color} />;
-        return <Briefcase size={size} color={color} />;
-      case 'activities':
-        return <Compass size={size} color={color} />;
-      case 'relationships':
-        return <Users size={size} color={color} />;
-      case 'world':
-        return <Map size={size} color={color} />;
-      case 'profile':
-        return <User size={size} color={color} />;
-      default:
-        return <Compass size={size} color={color} />;
+  const age = character?.age ?? 0;
+  const stage = getLifeStage(age);
+  const activeRouteName = state.routes[state.index]?.name ?? 'index';
+
+  const findRoute = (name: string) =>
+    state.routes.find((r) => r.name === name);
+
+  const handleDockPress = (routeName: string) => {
+    const target =
+      activeRouteName === routeName ? findRoute('index') : findRoute(routeName);
+    if (target) {
+      navigateToTab(target.key);
     }
   };
 
-  const getLabel = (routeName: string): string => {
-    switch (routeName) {
-      case 'index':
-        return stage.firstTabLabel;
-      case 'activities':
-        return 'Activities';
-      case 'relationships':
-        return 'Relations';
-      case 'world':
-        return 'World';
-      case 'profile':
-        return 'Profile';
-      default:
-        return routeName;
+  const handleAgePress = async () => {
+    await advanceYear();
+    const journalRoute = findRoute('index');
+    if (journalRoute && activeRouteName !== 'index') {
+      navigateToTab(journalRoute.key);
     }
+  };
+
+  const renderStageIcon = (color: string) => {
+    if (stage.firstTabMode === 'infant') return <Baby size={19} color={color} />;
+    if (stage.firstTabMode === 'school')
+      return <BookOpen size={19} color={color} />;
+    return <Briefcase size={19} color={color} />;
+  };
+
+  const renderDockBtn = (
+    routeName: string,
+    label: string,
+    iconNode: (color: string) => React.ReactNode
+  ) => {
+    const focused = activeRouteName === routeName;
+    const iconColor = focused ? COLORS.dockActive : '#FFFFFF';
+    const circleBg = focused ? COLORS.burgundy : '#2B5B84';
+
+    return (
+      <Pressable
+        key={routeName}
+        onPress={() => handleDockPress(routeName)}
+        style={styles.dockSlot}
+        accessibilityRole="tab"
+        accessibilityState={{ selected: focused }}
+      >
+        <View style={[styles.circleIcon, { backgroundColor: circleBg }]}>
+          {iconNode(iconColor)}
+        </View>
+        <Text
+          numberOfLines={1}
+          style={[styles.dockLabel, focused && styles.dockLabelActive]}
+        >
+          {label}
+        </Text>
+      </Pressable>
+    );
   };
 
   return (
     <View
       style={[
-        styles.container,
+        styles.wrapper,
         { paddingBottom: Math.max(insets.bottom, SPACING.sm) },
       ]}
     >
-      <View style={styles.topBorder} />
-      <View style={styles.row}>
-        {state.routes.map((route, index) => {
-          const isFocused = state.index === index;
-          const color = isFocused ? COLORS.goldBright : COLORS.parchmentDark;
+      {/* Navy Action Dock with Raised Center +Age */}
+      <View style={styles.dockBar}>
+        {renderDockBtn('stage', stage.firstTabLabel, renderStageIcon)}
+        {renderDockBtn('world', 'World', (c) => <Map size={19} color={c} />)}
 
-          const onPress = () => {
-            const event = emitter.emit({
-              type: 'tabPress',
-              target: route.key,
-              canPreventDefault: true,
-            });
-            if (!isFocused && !event.defaultPrevented) {
-              navigateToTab(route.key);
-            }
-          };
+        {/* Center Hero +Age Button */}
+        <View style={styles.centerSlot}>
+          <Pressable
+            onPress={() => void handleAgePress()}
+            style={({ pressed }) => [
+              styles.ageCircle,
+              pressed && styles.ageCirclePressed,
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel="Advance one year"
+          >
+            <Plus size={26} color="#FFFFFF" strokeWidth={2.6} />
+            <Text style={styles.ageLabel}>Age</Text>
+          </Pressable>
+        </View>
 
-          return (
-            <Pressable
-              key={route.key}
-              onPress={onPress}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: isFocused }}
-              style={[styles.tabItem, isFocused && styles.tabItemActive]}
-            >
-              {renderIcon(route.name, color)}
-              <Text
-                numberOfLines={1}
-                style={[styles.tabLabel, isFocused && styles.tabLabelActive]}
-              >
-                {getLabel(route.name)}
-              </Text>
-              {isFocused ? <View style={styles.activeIndicator} /> : null}
-            </Pressable>
-          );
-        })}
+        {renderDockBtn('relationships', 'Relations', (c) => (
+          <Heart size={19} color={c} />
+        ))}
+        {renderDockBtn('activities', 'Activities', (c) => (
+          <Compass size={19} color={c} />
+        ))}
       </View>
+
+      {/* 4 Clean Core Stat Bars */}
+      {character ? (
+        <Pressable
+          onPress={() => {
+            const profileRoute = findRoute('profile');
+            if (profileRoute) navigateToTab(profileRoute.key);
+          }}
+          style={styles.statsPanel}
+        >
+          <AttributeBar
+            label="Happiness"
+            value={character.attributes.happiness}
+            inline
+          />
+          <AttributeBar
+            label="Health"
+            value={character.attributes.health}
+            inline
+          />
+          <AttributeBar
+            label="Intellect"
+            value={character.attributes.intelligence}
+            inline
+          />
+          <AttributeBar
+            label="Strength"
+            value={character.attributes.strength}
+            inline
+          />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: COLORS.ink,
-    borderTopWidth: 1.5,
+  wrapper: {
+    backgroundColor: COLORS.surface,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.divider,
+  },
+  dockBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.dockBg,
+    paddingHorizontal: SPACING.xs,
+    paddingVertical: SPACING.sm,
+    borderTopWidth: 2,
     borderTopColor: COLORS.gold,
   },
-  topBorder: {
-    height: 1,
-    backgroundColor: COLORS.bronze,
-    opacity: 0.4,
-  },
-  row: {
-    flexDirection: 'row',
-    paddingTop: SPACING.xs + 2,
-    paddingHorizontal: SPACING.xs,
-  },
-  tabItem: {
+  dockSlot: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 6,
-    borderRadius: RADII.sm,
-    position: 'relative',
+    gap: 4,
   },
-  tabItemActive: {
-    backgroundColor: 'rgba(193, 146, 52, 0.14)',
+  circleIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.28)',
   },
-  tabLabel: {
-    fontFamily: FONTS.serif,
+  dockLabel: {
     fontSize: 11,
-    color: COLORS.parchmentDark,
-    marginTop: 3,
-    fontWeight: '500',
+    fontWeight: '600',
+    color: COLORS.dockText,
   },
-  tabLabelActive: {
-    color: COLORS.goldBright,
+  dockLabelActive: {
+    color: COLORS.dockActive,
     fontWeight: '700',
   },
-  activeIndicator: {
-    position: 'absolute',
-    bottom: 0,
-    width: 24,
-    height: 2,
-    backgroundColor: COLORS.goldBright,
-    borderRadius: 1,
+  centerSlot: {
+    width: 82,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ageCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: COLORS.jade,
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -22,
+    marginBottom: -8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.25,
+    shadowRadius: 5,
+    elevation: 6,
+  },
+  ageCirclePressed: {
+    transform: [{ scale: 0.94 }],
+    backgroundColor: COLORS.jadeDark,
+  },
+  ageLabel: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    marginTop: -2,
+  },
+  statsPanel: {
+    backgroundColor: COLORS.surface,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.md,
+    paddingBottom: SPACING.xs,
   },
 });

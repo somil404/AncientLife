@@ -1,127 +1,160 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Gift, MessageCircle, Users } from 'lucide-react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { ArrowLeft, Gift, MessageCircle } from 'lucide-react-native';
 import { AncientButton } from '@/components/ui/AncientButton';
-import { AncientCard } from '@/components/ui/AncientCard';
 import { AttributeBar } from '@/components/ui/AttributeBar';
-import { ParchmentBackground } from '@/components/ui/ParchmentBackground';
-import { COLORS, FONTS, RADII, SPACING } from '@/constants/theme';
+import { COLORS, RADII, SPACING } from '@/constants/theme';
 import { useGameStore } from '@/store/useGameStore';
 
 export default function RelationshipsScreen() {
   const character = useGameStore((s) => s.character);
-  const lastFeedback = useGameStore((s) => s.lastFeedback);
   const interactWithRelation = useGameStore((s) => s.interactWithRelation);
 
   if (!character) return null;
 
   return (
-    <ParchmentBackground>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
+    <ScrollView
+      style={styles.page}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
+      <Pressable
+        onPress={() => router.navigate('/(tabs)')}
+        style={styles.backRow}
       >
-        <View style={styles.header}>
-          <Text style={styles.screenTitle}>Family & Relations</Text>
-          <Text style={styles.screenSubtitle}>
-            House of {character.familyName} · {character.relationships.length} close ties
-          </Text>
-        </View>
+        <ArrowLeft size={16} color={COLORS.blue} />
+        <Text style={styles.backText}>Back to Journal</Text>
+      </Pressable>
 
-        {lastFeedback ? (
-          <View style={styles.feedbackBox}>
-            <Text style={styles.feedbackText}>{lastFeedback}</Text>
-          </View>
-        ) : null}
+      <View>
+        <Text style={styles.heading}>Relationships</Text>
+        <Text style={styles.sub}>
+          House of {character.familyName} · {character.relationships.length} kin
+        </Text>
+      </View>
 
-        {character.relationships.map((rel) => (
-          <AncientCard
+      <View style={styles.listCard}>
+        {character.relationships.map((rel, idx) => (
+          <View
             key={rel.id}
-            title={rel.name}
-            subtitle={`${rel.role.toUpperCase()} · Age ${rel.age} · ${rel.occupation}`}
-            rightSlot={<Users size={17} color={COLORS.bronze} />}
+            style={[
+              styles.row,
+              idx === character.relationships.length - 1 && styles.lastRow,
+            ]}
           >
-            <Text style={styles.traitText}>Temperament: {rel.personality}</Text>
+            <View style={styles.rowHeader}>
+              <View>
+                <Text style={styles.relName}>{rel.name}</Text>
+                <Text style={styles.relRole}>
+                  {rel.role.charAt(0).toUpperCase() + rel.role.slice(1)} · Age{' '}
+                  {rel.age} · {rel.occupation}
+                </Text>
+              </View>
+            </View>
+
             <AttributeBar
-              label="Affection"
+              label="Relationship"
               value={rel.affection}
-              accentColor={COLORS.burgundy}
-              compact
-            />
-            <AttributeBar
-              label="Trust"
-              value={rel.trust}
-              accentColor={COLORS.jade}
-              compact
+              inline
             />
 
             <View style={styles.btnRow}>
               <AncientButton
-                label="Converse"
+                label="Spend Time"
                 variant="outline"
                 size="sm"
-                icon={<MessageCircle size={14} color={COLORS.ink} />}
+                icon={<MessageCircle size={13} color={COLORS.ink} />}
                 disabled={character.energy <= 0}
-                onPress={() => void interactWithRelation(rel.id, 'talk')}
+                onPress={() => {
+                  void interactWithRelation(rel.id, 'talk');
+                  router.navigate('/(tabs)');
+                }}
                 style={styles.halfBtn}
               />
               <AncientButton
                 label="Gift (15c)"
                 variant="secondary"
                 size="sm"
-                icon={<Gift size={14} color={COLORS.inkLight} />}
+                icon={<Gift size={13} color="#FFFFFF" />}
                 disabled={character.energy <= 0 || character.attributes.wealth < 15}
-                onPress={() => void interactWithRelation(rel.id, 'gift')}
+                onPress={() => {
+                  void interactWithRelation(rel.id, 'gift');
+                  router.navigate('/(tabs)');
+                }}
                 style={styles.halfBtn}
               />
             </View>
-          </AncientCard>
+          </View>
         ))}
-      </ScrollView>
-    </ParchmentBackground>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollContent: {
+  page: {
+    flex: 1,
+    backgroundColor: COLORS.bg,
+  },
+  content: {
     padding: SPACING.lg,
-    paddingBottom: SPACING.xxl,
     gap: SPACING.md,
   },
-  header: {
-    marginBottom: 2,
+  backRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
   },
-  screenTitle: {
-    fontFamily: FONTS.serif,
-    fontSize: 24,
+  backText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: COLORS.blue,
+  },
+  heading: {
+    fontSize: 20,
     fontWeight: '700',
     color: COLORS.ink,
   },
-  screenSubtitle: {
+  sub: {
     fontSize: 12,
     color: COLORS.inkMuted,
+    marginTop: 2,
   },
-  feedbackBox: {
-    backgroundColor: COLORS.goldSoft,
-    borderWidth: 1,
-    borderColor: COLORS.gold,
+  listCard: {
+    backgroundColor: COLORS.surface,
     borderRadius: RADII.md,
+    borderWidth: 1,
+    borderColor: COLORS.divider,
+    overflow: 'hidden',
+  },
+  row: {
     padding: SPACING.md,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.divider,
+    gap: SPACING.sm,
   },
-  feedbackText: {
-    fontSize: 13,
+  lastRow: {
+    borderBottomWidth: 0,
+  },
+  rowHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  relName: {
+    fontSize: 15,
+    fontWeight: '700',
     color: COLORS.ink,
-    fontWeight: '600',
   },
-  traitText: {
+  relRole: {
     fontSize: 12,
-    color: COLORS.inkSecondary,
-    marginBottom: SPACING.sm,
+    color: COLORS.inkMuted,
+    marginTop: 1,
   },
   btnRow: {
     flexDirection: 'row',
     gap: SPACING.sm,
-    marginTop: SPACING.xs,
   },
   halfBtn: {
     flex: 1,

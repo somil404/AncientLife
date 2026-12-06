@@ -5,7 +5,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { COLORS, FONTS, RADII, SHADOWS, SPACING } from '@/constants/theme';
+import { COLORS, RADII, SPACING } from '@/constants/theme';
 
 interface AncientButtonProps {
   label: string;
@@ -38,12 +38,12 @@ export function AncientButton({
 
   const handlePressIn = () => {
     if (!disabled) {
-      scale.set(withTiming(0.97, { duration: 90 }));
+      scale.set(withTiming(0.97, { duration: 80 }));
     }
   };
 
   const handlePressOut = () => {
-    scale.set(withTiming(1, { duration: 120 }));
+    scale.set(withTiming(1, { duration: 110 }));
   };
 
   const isLightText = variant === 'primary' || variant === 'secondary';
@@ -97,36 +97,33 @@ export function AncientButton({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: RADII.md,
-    borderWidth: 1.5,
+    borderRadius: RADII.sm,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    ...SHADOWS.card,
   },
   primary: {
     backgroundColor: COLORS.burgundy,
-    borderColor: COLORS.gold,
+    borderColor: COLORS.burgundy,
   },
   secondary: {
     backgroundColor: COLORS.jade,
-    borderColor: COLORS.bronze,
+    borderColor: COLORS.jade,
   },
   gold: {
     backgroundColor: COLORS.goldBright,
-    borderColor: COLORS.borderDark,
+    borderColor: COLORS.gold,
   },
   outline: {
-    backgroundColor: COLORS.parchmentLight,
-    borderColor: COLORS.bronze,
+    backgroundColor: COLORS.surface,
+    borderColor: COLORS.divider,
   },
   ghost: {
     backgroundColor: 'transparent',
     borderColor: 'transparent',
-    shadowOpacity: 0,
-    elevation: 0,
   },
   size_sm: {
-    paddingVertical: SPACING.xs + 2,
+    paddingVertical: SPACING.xs + 3,
     paddingHorizontal: SPACING.md,
   },
   size_md: {
@@ -134,7 +131,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
   },
   size_lg: {
-    paddingVertical: SPACING.lg - 1,
+    paddingVertical: SPACING.md + 3,
     paddingHorizontal: SPACING.xl,
   },
   disabled: {
@@ -152,9 +149,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   label: {
-    fontFamily: FONTS.serif,
     fontWeight: '700',
-    letterSpacing: 0.4,
   },
   label_sm: {
     fontSize: 13,
@@ -163,7 +158,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   label_lg: {
-    fontSize: 17,
+    fontSize: 16,
   },
   lightText: {
     color: COLORS.inkLight,
@@ -182,7 +177,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   lightSubtitle: {
-    color: COLORS.goldSoft,
+    color: 'rgba(255,255,255,0.82)',
   },
   darkSubtitle: {
     color: COLORS.inkSecondary,

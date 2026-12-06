@@ -19,15 +19,14 @@ import {
   X,
 } from 'lucide-react-native';
 import { AncientButton } from '@/components/ui/AncientButton';
-import { AncientCard } from '@/components/ui/AncientCard';
 import { ParchmentBackground } from '@/components/ui/ParchmentBackground';
-import { SectionHeader } from '@/components/ui/SectionHeader';
 import { COLORS, FONTS, RADII, SPACING } from '@/constants/theme';
-import { AETHORIA_WORLD, KINGDOMS } from '@/data/world';
+import { KINGDOMS } from '@/data/world';
 import { useGameStore } from '@/store/useGameStore';
 import { formatCurrency } from '@/utils/currency';
 
 export default function MainMenuScreen() {
+  const character = useGameStore((s) => s.character);
   const savedLives = useGameStore((s) => s.savedLives);
   const loadLife = useGameStore((s) => s.loadLife);
   const deleteLife = useGameStore((s) => s.deleteLife);
@@ -42,12 +41,12 @@ export default function MainMenuScreen() {
 
   const handleDelete = (id: string, name: string) => {
     Alert.alert(
-      'Erase Chronicle',
-      `Remove the saved life of ${name}? This cannot be undone.`,
+      'Delete Saved Life',
+      `Remove the saved life of ${name}?`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Erase',
+          text: 'Delete',
           style: 'destructive',
           onPress: () => {
             void deleteLife(id);
@@ -59,31 +58,40 @@ export default function MainMenuScreen() {
 
   return (
     <ParchmentBackground edges={['top', 'bottom', 'left', 'right']}>
+      {/* Simple Crimson Header */}
+      <View style={styles.topBar}>
+        <Compass size={20} color={COLORS.headerGold} />
+        <Text style={styles.headerTitle}>ANCIENT LIFE</Text>
+      </View>
+
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Crest & Title */}
         <View style={styles.hero}>
-          <View style={styles.crestBadge}>
-            <Compass size={30} color={COLORS.goldBright} strokeWidth={1.7} />
-          </View>
-          <Text style={styles.eraText}>{AETHORIA_WORLD.eraName.toUpperCase()}</Text>
-          <Text style={styles.title}>Ancient Life</Text>
-          <Text style={styles.subtitle}>Chronicles of {AETHORIA_WORLD.worldName}</Text>
+          <Text style={styles.title}>Chronicles of Aethoria</Text>
           <Text style={styles.tagline}>
-            Every cradle is cast by fate. Study, labor, wed, rise in court, and forge a lineage across generations.
+            Live from cradle to elder years in an ancient world of realms, scholars, merchants, and courts.
           </Text>
         </View>
 
-        {/* Primary Actions */}
         <View style={styles.actions}>
+          {character ? (
+            <AncientButton
+              label={`Resume: ${character.givenName} ${character.familyName}`}
+              subtitle={`Age ${character.age} · ${character.occupation}`}
+              variant="secondary"
+              size="lg"
+              icon={<Play size={18} color="#FFFFFF" />}
+              onPress={() => router.replace('/(tabs)')}
+            />
+          ) : null}
+
           <AncientButton
-            label="Begin a New Life"
-            subtitle="Roll your lineage, birthplace & destiny"
+            label="Start a New Life"
             variant="primary"
             size="lg"
-            icon={<PlusCircle size={20} color={COLORS.goldSoft} />}
+            icon={<PlusCircle size={18} color="#FFFFFF" />}
             onPress={() => router.push('/new-life')}
           />
 
@@ -92,7 +100,7 @@ export default function MainMenuScreen() {
               label="World Lore"
               variant="outline"
               size="md"
-              icon={<BookOpen size={17} color={COLORS.ink} />}
+              icon={<BookOpen size={16} color={COLORS.ink} />}
               onPress={() => setLoreVisible(true)}
               style={styles.halfBtn}
             />
@@ -100,70 +108,54 @@ export default function MainMenuScreen() {
               label="Settings"
               variant="outline"
               size="md"
-              icon={<Settings size={17} color={COLORS.ink} />}
+              icon={<Settings size={16} color={COLORS.ink} />}
               onPress={() => router.push('/settings')}
               style={styles.halfBtn}
             />
           </View>
         </View>
 
-        {/* Saved Lives */}
-        <SectionHeader
-          title="Saved Chronicles"
-          subtitle={
-            savedLives.length > 0
-              ? 'Resume an ongoing life in Aethoria'
-              : 'No chronicles recorded yet'
-          }
-        />
+        <Text style={styles.sectionLabel}>SAVED LIVES</Text>
 
         {savedLives.length === 0 ? (
-          <AncientCard variant="inset">
+          <View style={styles.emptyBox}>
             <Text style={styles.emptyText}>
-              Your family archives stand empty. Begin a new life above to record your first chronicle in SQLite storage.
+              No saved lives yet. Tap &ldquo;Start a New Life&rdquo; to begin.
             </Text>
-          </AncientCard>
+          </View>
         ) : (
-          <View style={styles.savedList}>
-            {savedLives.map((life) => (
-              <AncientCard
+          <View style={styles.savedCard}>
+            {savedLives.map((life, idx) => (
+              <View
                 key={life.id}
-                title={life.fullName}
-                subtitle={`Age ${life.age} · ${life.socialClass} · ${life.settlementName}`}
-                rightSlot={
-                  <Pressable
-                    onPress={() => handleDelete(life.id, life.fullName)}
-                    hitSlop={10}
-                    accessibilityLabel={`Delete ${life.fullName}`}
-                  >
-                    <Trash2 size={18} color={COLORS.danger} />
-                  </Pressable>
-                }
+                style={[
+                  styles.lifeRow,
+                  idx === savedLives.length - 1 && styles.lastRow,
+                ]}
               >
-                <View style={styles.lifeMetaRow}>
-                  <Text style={styles.metaText}>{life.kingdomName}</Text>
-                  <Text style={styles.metaText}>{formatCurrency(life.wealth)}</Text>
-                </View>
-                <Text style={styles.occupationText}>Vocation: {life.occupation}</Text>
-                <AncientButton
-                  label="Continue Life"
-                  variant="secondary"
-                  size="sm"
-                  icon={<Play size={15} color={COLORS.inkLight} />}
+                <Pressable
                   onPress={() => void handleContinue(life.id)}
-                  style={styles.continueBtn}
-                />
-              </AncientCard>
+                  style={styles.lifeMain}
+                >
+                  <Text style={styles.lifeName}>{life.fullName}</Text>
+                  <Text style={styles.lifeMeta}>
+                    Age {life.age} · {life.occupation} · {life.settlementName} ·{' '}
+                    {formatCurrency(life.wealth)}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => handleDelete(life.id, life.fullName)}
+                  hitSlop={10}
+                  accessibilityLabel={`Delete ${life.fullName}`}
+                >
+                  <Trash2 size={17} color={COLORS.danger} />
+                </Pressable>
+              </View>
             ))}
           </View>
         )}
-
-        <Text style={styles.footerNote}>
-          Offline Simulation · Local SQLite Save · v1.0 Phase 1
-        </Text>
       </ScrollView>
 
-      {/* World Lore Modal */}
       <Modal
         visible={loreVisible}
         animationType="slide"
@@ -179,20 +171,13 @@ export default function MainMenuScreen() {
               </Pressable>
             </View>
             <ScrollView showsVerticalScrollIndicator={false}>
-              <Text style={styles.loreIntro}>
-                Set in the {AETHORIA_WORLD.eraName}, Aethoria spans four distinct realms connected by river barges, mountain roads, and coastal caravans. {AETHORIA_WORLD.currencyNote}.
-              </Text>
               {KINGDOMS.map((k) => (
-                <View key={k.id} style={styles.kingdomLoreCard}>
+                <View key={k.id} style={styles.kingdomRow}>
                   <Text style={styles.kingdomTitle}>{k.name}</Text>
-                  <Text style={styles.kingdomEpithet}>{k.epithet}</Text>
-                  <Text style={styles.kingdomDetail}>
-                    Ruler: {k.rulerTitle} {k.rulerName} · Capital: {k.capital}
+                  <Text style={styles.kingdomSub}>
+                    {k.rulerTitle} {k.rulerName} · Capital: {k.capital}
                   </Text>
-                  <Text style={styles.kingdomDetail}>
-                    Tradition: {k.religion} ({k.majorFestival})
-                  </Text>
-                  <Text style={styles.kingdomDetail}>{k.economySummary}</Text>
+                  <Text style={styles.kingdomDesc}>{k.economySummary}</Text>
                 </View>
               ))}
             </ScrollView>
@@ -204,108 +189,110 @@ export default function MainMenuScreen() {
 }
 
 const styles = StyleSheet.create({
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: COLORS.headerBg,
+    paddingVertical: SPACING.md,
+  },
+  headerTitle: {
+    fontFamily: FONTS.serif,
+    fontSize: 18,
+    fontWeight: '800',
+    color: COLORS.headerGold,
+    letterSpacing: 1.2,
+  },
   scrollContent: {
     padding: SPACING.lg,
-    paddingBottom: SPACING.xxl,
+    gap: SPACING.lg,
   },
   hero: {
     alignItems: 'center',
-    paddingVertical: SPACING.lg,
-  },
-  crestBadge: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    backgroundColor: COLORS.burgundy,
-    borderWidth: 2,
-    borderColor: COLORS.gold,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: SPACING.md,
-  },
-  eraText: {
-    fontSize: 11,
-    letterSpacing: 2.5,
-    color: COLORS.inkMuted,
-    fontWeight: '700',
+    paddingTop: SPACING.sm,
   },
   title: {
-    fontFamily: FONTS.serif,
-    fontSize: 34,
+    fontSize: 22,
     fontWeight: '700',
     color: COLORS.ink,
-    marginTop: 2,
-  },
-  subtitle: {
-    fontFamily: FONTS.serif,
-    fontSize: 17,
-    color: COLORS.burgundy,
-    fontStyle: 'italic',
-    marginBottom: SPACING.sm,
   },
   tagline: {
     textAlign: 'center',
     fontSize: 13,
     lineHeight: 19,
     color: COLORS.inkSecondary,
-    paddingHorizontal: SPACING.sm,
+    marginTop: 4,
   },
   actions: {
-    gap: SPACING.md,
-    marginBottom: SPACING.lg,
+    gap: SPACING.sm,
   },
   secondaryRow: {
     flexDirection: 'row',
-    gap: SPACING.md,
+    gap: SPACING.sm,
   },
   halfBtn: {
     flex: 1,
   },
+  sectionLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.inkMuted,
+    letterSpacing: 0.8,
+  },
+  emptyBox: {
+    backgroundColor: COLORS.surface,
+    borderRadius: RADII.md,
+    borderWidth: 1,
+    borderColor: COLORS.divider,
+    padding: SPACING.lg,
+  },
   emptyText: {
     textAlign: 'center',
     fontSize: 13,
-    lineHeight: 19,
-    color: COLORS.inkSecondary,
+    color: COLORS.inkMuted,
   },
-  savedList: {
-    gap: SPACING.md,
+  savedCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: RADII.md,
+    borderWidth: 1,
+    borderColor: COLORS.divider,
+    overflow: 'hidden',
   },
-  lifeMetaRow: {
+  lifeRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 4,
+    alignItems: 'center',
+    padding: SPACING.md,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.divider,
+    gap: SPACING.sm,
   },
-  metaText: {
+  lastRow: {
+    borderBottomWidth: 0,
+  },
+  lifeMain: {
+    flex: 1,
+  },
+  lifeName: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: COLORS.blue,
+  },
+  lifeMeta: {
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.inkSecondary,
-  },
-  occupationText: {
-    fontSize: 12,
-    color: COLORS.inkMuted,
-    marginBottom: SPACING.sm,
-  },
-  continueBtn: {
     marginTop: 2,
-  },
-  footerNote: {
-    textAlign: 'center',
-    fontSize: 11,
-    color: COLORS.inkMuted,
-    marginTop: SPACING.xl,
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(42, 29, 19, 0.55)',
+    backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'flex-end',
   },
   modalSheet: {
-    maxHeight: '82%',
-    backgroundColor: COLORS.parchment,
+    maxHeight: '78%',
+    backgroundColor: COLORS.surface,
     borderTopLeftRadius: RADII.lg,
     borderTopRightRadius: RADII.lg,
-    borderTopWidth: 2,
-    borderColor: COLORS.gold,
     padding: SPACING.lg,
   },
   modalHeader: {
@@ -314,45 +301,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: SPACING.md,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.bronzeLight,
+    borderBottomColor: COLORS.divider,
     marginBottom: SPACING.md,
   },
   modalTitle: {
-    fontFamily: FONTS.serif,
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '700',
     color: COLORS.ink,
   },
-  loreIntro: {
-    fontSize: 13,
-    lineHeight: 19,
-    color: COLORS.inkSecondary,
-    marginBottom: SPACING.md,
-  },
-  kingdomLoreCard: {
-    backgroundColor: COLORS.parchmentLight,
-    borderWidth: 1,
-    borderColor: COLORS.bronze,
-    borderRadius: RADII.md,
-    padding: SPACING.md,
-    marginBottom: SPACING.md,
+  kingdomRow: {
+    paddingVertical: SPACING.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.divider,
   },
   kingdomTitle: {
-    fontFamily: FONTS.serif,
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
     color: COLORS.ink,
   },
-  kingdomEpithet: {
+  kingdomSub: {
     fontSize: 12,
-    fontStyle: 'italic',
     color: COLORS.burgundy,
-    marginBottom: 6,
+    marginTop: 2,
   },
-  kingdomDetail: {
+  kingdomDesc: {
     fontSize: 12,
-    lineHeight: 17,
     color: COLORS.inkSecondary,
-    marginBottom: 3,
+    marginTop: 3,
   },
 });

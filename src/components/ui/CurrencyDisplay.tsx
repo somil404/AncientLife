@@ -1,51 +1,43 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Coins } from 'lucide-react-native';
-import { COLORS, RADII, SPACING } from '@/constants/theme';
-import { splitCurrency } from '@/utils/currency';
+import { COLORS } from '@/constants/theme';
+import { formatCurrency } from '@/utils/currency';
 
 interface CurrencyDisplayProps {
   coppers: number;
+  label?: string;
   compact?: boolean;
 }
 
-export function CurrencyDisplay({ coppers, compact = false }: CurrencyDisplayProps) {
-  const { sovereigns, silvers, remainderCoppers } = splitCurrency(coppers);
-
+export function CurrencyDisplay({
+  coppers,
+  label = 'Purse Balance',
+  compact = false,
+}: CurrencyDisplayProps) {
   return (
-    <View style={[styles.container, compact && styles.compact]}>
-      <Coins size={compact ? 14 : 16} color={COLORS.gold} />
-      <Text style={[styles.text, compact && styles.textCompact]}>
-        {sovereigns > 0 ? `${sovereigns}g ` : ''}
-        {silvers > 0 || sovereigns > 0 ? `${silvers}s ` : ''}
-        {remainderCoppers}c
+    <View style={styles.container}>
+      <Text style={[styles.amount, compact && styles.amountCompact]}>
+        {formatCurrency(coppers)}
       </Text>
+      {!compact ? <Text style={styles.label}>{label}</Text> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.goldSoft,
-    borderWidth: 1,
-    borderColor: COLORS.gold,
-    borderRadius: RADII.pill,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: 5,
-    gap: 5,
+    alignItems: 'flex-end',
   },
-  compact: {
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: 3,
+  amount: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: COLORS.jade,
   },
-  text: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.ink,
+  amountCompact: {
+    fontSize: 14,
   },
-  textCompact: {
-    fontSize: 12,
+  label: {
+    fontSize: 11,
+    color: COLORS.inkMuted,
   },
 });
